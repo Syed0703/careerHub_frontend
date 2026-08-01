@@ -1,5 +1,4 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { stat } from "node:fs";
 
 const authSlice = createSlice({
     name: "auth",
