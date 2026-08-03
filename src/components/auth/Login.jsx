@@ -8,24 +8,21 @@ import { Button } from "../ui/button";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { USER_API_END_POINT } from "@/utils/constant";
-import { setLoading } from "@/redux/authSlice";
+import { setLoading, setUser } from "@/redux/authSlice";
 import { toast } from "../ui/toast";
 import { Loader2 } from "lucide-react";
 
 const Login = () => {
 
   const [input, setInput] = useState({
-      fullName: "",
       email: "",
-      phoneNumber: "",
       password: "",
       role: "",
-      file: "",
     });
 
+    const {loading, user} = useSelector(store=>store.auth);
     const navigate = useNavigate();
     const dispatch = useDispatch();
-    const {loading} = useSelector(store=>store.auth);
 
     const changeEventHandler = (e) => {
       setInput({ ...input, [e.target.name]: e.target.value });
@@ -42,7 +39,7 @@ const Login = () => {
                 withCredentials: true,
             });
             if (res.data.success) {
-                // dispatch(setUser(res.data.user));
+                dispatch(setUser(res.data.user));
                 navigate("/");
                 toast.add({
                   type: "success",
@@ -59,11 +56,19 @@ const Login = () => {
             dispatch(setLoading(false));
         }
     }
-    // useEffect(()=>{
-    //     if(user){
-    //         navigate("/");
-    //     }
-    // },[])
+    
+    useEffect(() => {
+    // Reset loading state whenever the component mounts or unmounts
+    dispatch(setLoading(false));
+
+    if (user) {
+        navigate("/");
+    }
+
+    return () => {
+        dispatch(setLoading(false)); // Cleanup when leaving the page
+    };
+}, [user, dispatch, navigate]);
 
   return (
     <div>

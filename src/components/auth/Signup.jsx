@@ -24,9 +24,9 @@ const Signup = () => {
     file: "",
   });
 
-  const navigate  = useNavigate()
-  const {loading} = useSelector(store => store.auth)
+  const {loading, user} = useSelector(store => store.auth)
   const dispatch = useDispatch()
+  const navigate  = useNavigate()
 
   const changeEventHandler = (e) => {
     setInput({ ...input, [e.target.name]: e.target.value });
@@ -73,11 +73,18 @@ const Signup = () => {
     }
   };
 
-  // useEffect(()=>{
-  //       if(user){
-  //           navigate("/");
-  //       }
-  //   },[])
+  useEffect(() => {
+    // Reset loading state whenever the component mounts or unmounts
+    dispatch(setLoading(false));
+
+    if (user) {
+        navigate("/");
+    }
+
+    return () => {
+        dispatch(setLoading(false)); // Cleanup when leaving the page
+    };
+}, [user, dispatch, navigate]);
 
 
   return (
